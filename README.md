@@ -1,0 +1,132 @@
+# QA Portfolio
+
+![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
+![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square)
+![Docker](https://img.shields.io/badge/Docker-2496ED?style=flat-square)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square)
+
+Quality assurance projects covering UI and API automation, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
+
+These are portfolio projects, not commercial work. They test public demo applications, open source software and a supplied code sample.
+
+**Contents:** [Projects](#projects) · [Tools](#tools-and-technologies) · [Competencies](#competencies) · [Methodology](#testing-and-reporting-methodology)
+
+## Projects
+
+| Project | Type of testing | Outcome |
+|---|---|---|
+| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity | Release rejected, alternative version validated |
+| [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures | 15 defects documented |
+| [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
+| [Booking Duration DST](#booking-duration-dst) | Root cause analysis, dependency upgrade | Upgrade not approved as the fix |
+| [Order Cancellation Review](#order-cancellation-review) | Code review, test harness | Release rejected, 4 defects documented |
+
+### Gitea Upgrade Validation
+
+**Repository:** [gitea-upgrade-validation](https://github.com/Delta-Vortex/gitea-upgrade-validation)
+
+**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back.
+
+**Results**
+
+- Rejected 1.25.0. One critical and two high severity regressions were confirmed, including access to private code through wiki addresses over SSH. The Gitea project already knew of all three and fixed them in 1.25.1.
+- Validated 1.25.5 as the alternative within the test scenario: 163 of 163 checks passed.
+- Restored the original data after a working upgrade and after a migration that really failed. The database and files were identical to the original.
+- Measured the complete downtime with 1 GB of synthetic Git data: 2 min 57 s to the release decision and 4 min 19 s to a confirmed rollback, in a 15 minute window.
+
+**Deliverables:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
+
+### Restful Booker API Tests
+
+**Repository:** [restful-booker-api-tests](https://github.com/Delta-Vortex/restful-booker-api-tests)
+
+**Objective:** Test a hotel booking API, make the suite reliable in parallel execution, and find out whether requests can be repeated safely when the network fails.
+
+**Results**
+
+- Documented 15 defects, one of them critical: a partial update of one booking date destroys the other.
+- Suite of 138 tests: 81 regression, 19 resilience and browser, and 38 that detect known defects.
+- Ten consecutive regression runs and three pairs of simultaneous runs passed in CI, each run against its own isolated API.
+- Reproduced duplicate bookings after a lost response, and showed that Chrome can repeat an interrupted `POST` by itself. Recommended against automatic retries.
+
+**Deliverables:** [Test plan](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/BUG-REPORTS.md) · [Parallel execution](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/INVESTIGATION.md) · [Retry safety](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/RETRY-SAFETY.md)
+
+### Swag Labs QA Automation
+
+**Repository:** [swag-labs-qa-automation](https://github.com/Delta-Vortex/swag-labs-qa-automation)
+
+**Objective:** Build a maintainable regression suite for login, inventory, cart and checkout on the Swag Labs demo shop.
+
+**Results**
+
+- 193 tests per browser in Chromium, Firefox and WebKit: 128 regression and 65 known-defect tests.
+- Documented 8 defects with screenshots, one of them critical. Most affect `problem_user`, a demo account with built-in faults.
+- Running the browsers in parallel reduced the CI workflow from 15 min 4 s to 5 min 55 s. Known-defect evidence went from 1004.9 MB to 130.9 MB with no loss of coverage. Both compare one run before with one run after.
+
+**Deliverables:** [Test results](https://github.com/Delta-Vortex/swag-labs-qa-automation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/swag-labs-qa-automation/blob/main/docs/BUG-REPORTS.md) · [Framework and CI guide](https://github.com/Delta-Vortex/swag-labs-qa-automation/blob/main/docs/FRAMEWORK-AND-CI.md)
+
+### Booking Duration DST
+
+**Repository:** [booking-duration-dst](https://github.com/Delta-Vortex/booking-duration-dst)
+
+**Objective:** Explain wrong booking durations around daylight saving changes, and decide whether upgrading date-fns from 2.28.0 to 4.2.1 fixes them.
+
+**Results**
+
+- Traced the reported error to how `intervalToDuration` compares local clock times. It is a known open issue in date-fns.
+- Showed that all three documented defects exist in both versions, so the upgrade was not approved as the fix.
+- Proposed a calculation that is correct for every tested booking in UTC, Europe/Oslo and America/Los_Angeles.
+- 345 regression tests passed on Linux, Windows and in CI. 40 more tests reproduce the known defects.
+
+**Deliverables:** [Investigation report](https://github.com/Delta-Vortex/booking-duration-dst/blob/main/docs/INVESTIGATION-REPORT.md) · [Bug reports](https://github.com/Delta-Vortex/booking-duration-dst/blob/main/docs/BUG-REPORTS.md)
+
+### Order Cancellation Review
+
+**Repository:** [order-cancellation-review](https://github.com/Delta-Vortex/order-cancellation-review)
+
+**Objective:** Check a developer's claim that an order cancellation feature is ready for production, without changing the feature.
+
+**Results**
+
+- Recommended against release: one critical and three high severity defects, including that a customer can cancel another customer's order. The three high severity defects were shown in a test harness and depend on code that was not supplied.
+- Showed that the supplied tests prove little. All three also passed against three deliberately broken versions of the feature.
+- 15 of 19 tests pass. The other 4 fail on purpose, one for each open defect.
+
+**Deliverables:** [Review report](https://github.com/Delta-Vortex/order-cancellation-review/blob/main/docs/REVIEW-REPORT.md) · [Defect reports](https://github.com/Delta-Vortex/order-cancellation-review/blob/main/docs/DEFECT-REPORTS.md) · [Test evidence](https://github.com/Delta-Vortex/order-cancellation-review/blob/main/docs/TEST-EVIDENCE.md) · [Product questions](https://github.com/Delta-Vortex/order-cancellation-review/blob/main/docs/PRODUCT-QUESTIONS.md)
+
+## Tools and technologies
+
+| Area | Used in the projects |
+|---|---|
+| Test automation | Playwright Test, page objects, fixtures, custom reporters |
+| Languages | TypeScript, JavaScript, SQL |
+| Environments | Docker Compose, Node.js, PostgreSQL |
+| CI/CD | GitHub Actions, parallel jobs, JUnit and HTML reports |
+| Version control | Git, GitHub pull requests |
+
+## Competencies
+
+| Competency | Shown in |
+|---|---|
+| UI automation in several browsers | Swag Labs |
+| API testing | Restful Booker, Gitea |
+| Database and data integrity checks | Gitea |
+| Upgrade, rollback and recovery testing | Gitea |
+| Concurrency and network failure testing | Restful Booker, Order Cancellation |
+| Root cause analysis | Booking Duration, Restful Booker |
+| Code review and evaluation of existing tests | Order Cancellation |
+| CI pipelines | Swag Labs, Restful Booker, Booking Duration, Gitea |
+| Bug reports | All projects |
+| Release or upgrade recommendations | All projects |
+
+## Testing and reporting methodology
+
+1. **Requirements first.** Tests are linked to requirements or acceptance criteria. Unclear points are written down as questions or assumptions.
+2. **Every failure is classified** as an application defect, a test defect or an environment problem.
+3. **Known defects stay visible.** Their tests keep the normal assertions and run apart from the regression suite, so a red regression run means a new problem.
+4. **The tests are tested.** Broken versions, changed data or unit tests of the support code check that the suites notice real errors.
+5. **Limitations are reported.** Each project states what was not tested and what the results do not prove.
+
+> **About red CI checks:** the `known-defects` jobs in Gitea, Restful Booker and Booking Duration are meant to stay red while the documented defects exist.
