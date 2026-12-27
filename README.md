@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square)
 
-Quality assurance projects covering UI and API automation, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
+Quality assurance projects covering UI and API automation, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
 
 These are portfolio projects, not commercial work. They test public demo applications, open source software and a supplied code sample.
 
@@ -18,7 +18,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Project | Type of testing | Outcome |
 |---|---|---|
 | [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity | Release rejected, alternative version validated |
-| [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures | 15 defects documented |
+| [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures, performance | 16 defects documented, performance requirements met |
 | [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
 | [Booking Duration DST](#booking-duration-dst) | Root cause analysis, dependency upgrade | Upgrade not approved as the fix |
 | [Order Cancellation Review](#order-cancellation-review) | Code review, test harness | Release rejected, 4 defects documented |
@@ -42,16 +42,18 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 **Repository:** [restful-booker-api-tests](https://github.com/Delta-Vortex/restful-booker-api-tests)
 
-**Objective:** Test a hotel booking API, make the suite reliable in parallel execution, and find out whether requests can be repeated safely when the network fails.
+**Objective:** Test a hotel booking API, make the suite reliable in parallel execution, find out whether requests can be repeated safely when the network fails, and measure whether the API can carry the required load.
 
 **Results**
 
-- Documented 15 defects, one of them critical: a partial update of one booking date destroys the other.
-- Suite of 138 tests: 81 regression, 19 resilience and browser, and 38 that detect known defects.
+- Documented 16 defects, one of them critical: a partial update of one booking date destroys the other.
+- Suite of 146 tests: 89 regression, 19 resilience and browser, and 38 that detect known defects.
 - Ten consecutive regression runs and three pairs of simultaneous runs passed in CI, each run against its own isolated API.
 - Reproduced duplicate bookings after a lost response, and showed that Chrome can repeat an interrupted `POST` by itself. Recommended against automatic retries.
+- Built a load test with its own generator. 30 requests per second for five minutes met all limits in six of six runs locally and in CI, with up to 10,000 bookings and a search p95 of at most 4.6 ms.
+- Showed that the application and not the generator is the bottleneck, and that ten times more data cuts the highest load in short ramp tests roughly in half. The results were confirmed on a second machine in CI. No production system was available.
 
-**Deliverables:** [Test plan](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/BUG-REPORTS.md) · [Parallel execution](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/INVESTIGATION.md) · [Retry safety](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/RETRY-SAFETY.md)
+**Deliverables:** [Test plan](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/BUG-REPORTS.md) · [Parallel execution](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/INVESTIGATION.md) · [Retry safety](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/RETRY-SAFETY.md) · [Performance](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/PERFORMANCE.md)
 
 ### Swag Labs QA Automation
 
@@ -115,6 +117,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Database and data integrity checks | Gitea |
 | Upgrade, rollback and recovery testing | Gitea |
 | Concurrency and network failure testing | Restful Booker, Order Cancellation |
+| Performance and capacity testing | Restful Booker |
 | Root cause analysis | Booking Duration, Restful Booker |
 | Code review and evaluation of existing tests | Order Cancellation |
 | CI pipelines | Swag Labs, Restful Booker, Booking Duration, Gitea |
