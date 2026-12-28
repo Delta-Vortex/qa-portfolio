@@ -38,15 +38,17 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 **Results: user acceptance and accessibility**
 
-- Recommended against wider use for now: 4 of 10 acceptance criteria are not met, all because of accessibility or missing feedback. The workflow itself, access protection, small screens and 200 % zoom passed, with one filter that is cut off on phones.
-- Documented 11 defects, three of them high severity. One example: labels chosen with the keyboard are silently lost when the menu is left with Tab.
-- Assessed 20 WCAG 2.2 criteria with keyboard, zoom, axe and the Orca screen reader. Most defects were not found by the automated scan.
-- Showed that the newest Gitea version has the same defects, so an upgrade does not solve them.
+- Recommended against wider use for now: 4 of 10 acceptance criteria are not met, all because of accessibility or missing feedback. The workflow itself, access protection, small screens and 200 % zoom passed, with one filter that is cut off at 320 pixels.
+- Documented 12 defects, three of them high severity. One example: labels chosen with the keyboard are silently lost when the menu is left with Tab.
+- Built 79 acceptance tests that pass in CI in Chrome, Firefox, an emulated Android phone and an emulated iPhone. 14 more tests reproduce the known defects.
+- Assessed 20 WCAG 2.2 criteria with keyboard, zoom, axe and two screen readers. Most defects were not found by the automated scan.
+- Carried out a manual session on Windows with keyboard, small screen, 200 % zoom and Windows Narrator. It confirmed five defects, corrected one finding and found a new one: Narrator does not announce error messages.
+- Showed that the newest Gitea version still has most of the defects, so an upgrade does not solve them.
 - Phones were emulated. Physical devices and NVDA were not tested.
 
 **Deliverables, upgrade:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
 
-**Deliverables, acceptance:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
+**Deliverables, acceptance:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Manual session](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/MANUAL-SESSION.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
 
 ### Restful Booker API Tests
 
@@ -113,7 +115,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Area | Used in the projects |
 |---|---|
 | Test automation | Playwright Test, page objects, fixtures, custom reporters |
-| Accessibility | axe-core, Orca screen reader, WCAG 2.2 |
+| Accessibility | axe-core, Windows Narrator, Orca, WCAG 2.2 |
 | Languages | TypeScript, JavaScript, SQL |
 | Environments | Docker Compose, Node.js, PostgreSQL |
 | CI/CD | GitHub Actions, parallel jobs, JUnit and HTML reports |
