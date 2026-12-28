@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square)
 
-Quality assurance projects covering UI and API automation, accessibility and acceptance testing, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
+Quality assurance projects covering UI and API automation, accessibility and acceptance testing, webhook integration and SQL reconciliation, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
 
 These are portfolio projects, not commercial work. They test public demo applications, open source software and a supplied code sample.
 
@@ -17,7 +17,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 | Project | Type of testing | Outcome |
 |---|---|---|
-| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity, acceptance, accessibility | Release rejected, alternative version validated, wider use not approved yet |
+| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity, acceptance, accessibility, webhook integration, SQL reconciliation | Release rejected, alternative version validated, issue workflow not approved for wider use yet, webhooks only together with a reconciliation |
 | [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures, performance | 16 defects documented, performance requirements met |
 | [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
 | [Booking Duration DST](#booking-duration-dst) | Root cause analysis, dependency upgrade | Upgrade not approved as the fix |
@@ -27,7 +27,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 **Repository:** [gitea-upgrade-validation](https://github.com/Delta-Vortex/gitea-upgrade-validation)
 
-**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back. Then assess whether the issue workflow of the accepted version is ready for wider use on desktop, small screens and with assistive technology.
+**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back. Then assess whether the issue workflow of the accepted version is ready for wider use on desktop, small screens and with assistive technology. Finally, find out why a reporting service and Gitea disagree about issues, and whether the webhook integration is reliable enough.
 
 **Results: upgrade**
 
@@ -46,9 +46,21 @@ These are portfolio projects, not commercial work. They test public demo applica
 - Showed that the newest Gitea version still has most of the defects, so an upgrade does not solve them.
 - Phones were emulated. Physical devices and NVDA were not tested.
 
+**Results: webhook integration and SQL reconciliation**
+
+- Recommended against webhooks alone: events are complete and correct in normal operation, but some can be lost without anyone noticing. Showed that a regular reconciliation through the API closes these gaps for the current state of the issues in the test environment, but cannot restore the complete event history.
+- Reproduced every reported symptom with a controllable receiver: missing events, duplicates after failures, a wrong status after quick updates and lost events after an outage. Which cause occurred in production could not be decided without its logs.
+- Compared issue records, recorded events and received events with read-only SQL queries. A separate test proves that they find every kind of discrepancy.
+- Showed what Gitea really guarantees: one attempt without a retry, no fixed order, and a new delivery ID for every replay. With four workers, up to 23 of 41 rapid events arrived out of order.
+- Documented 5 defects, two of them high severity, and 9 integration risks with safeguards. One example: an edit through the API that changes nothing switches off the issue events.
+- Tested the recovery from outages: by replay, and through the API when the failed events are already deleted. A copy of the issues was correct again afterwards, including deleted issues and due dates that have no event.
+- Built 63 integration tests in a CI workflow of their own, 29 of them also run with four webhook workers. 7 more tests reproduce the known defects.
+
 **Deliverables, upgrade:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
 
 **Deliverables, acceptance:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Manual session](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/MANUAL-SESSION.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
+
+**Deliverables, integration:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/RECOMMENDATION.md) · [Delivery investigation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/DELIVERY-INVESTIGATION.md) · [SQL reconciliation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/SQL-RECONCILIATION.md) · [Integration risks](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/INTEGRATION-RISKS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/TEST-PLAN.md) · [Execution report](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/EXECUTION-REPORT.md)
 
 ### Restful Booker API Tests
 
@@ -127,7 +139,8 @@ These are portfolio projects, not commercial work. They test public demo applica
 |---|---|
 | UI automation in several browsers | Swag Labs |
 | API testing | Restful Booker, Gitea |
-| Database and data integrity checks | Gitea |
+| Database and data integrity checks, SQL reconciliation | Gitea |
+| Webhook and asynchronous integration testing | Gitea |
 | Upgrade, rollback and recovery testing | Gitea |
 | Concurrency and network failure testing | Restful Booker, Order Cancellation |
 | Performance and capacity testing | Restful Booker |
