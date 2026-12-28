@@ -7,7 +7,7 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square)
 
-Quality assurance projects covering UI and API automation, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
+Quality assurance projects covering UI and API automation, accessibility and acceptance testing, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
 
 These are portfolio projects, not commercial work. They test public demo applications, open source software and a supplied code sample.
 
@@ -17,7 +17,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 | Project | Type of testing | Outcome |
 |---|---|---|
-| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity | Release rejected, alternative version validated |
+| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity, acceptance, accessibility | Release rejected, alternative version validated, wider use not approved yet |
 | [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures, performance | 16 defects documented, performance requirements met |
 | [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
 | [Booking Duration DST](#booking-duration-dst) | Root cause analysis, dependency upgrade | Upgrade not approved as the fix |
@@ -27,16 +27,26 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 **Repository:** [gitea-upgrade-validation](https://github.com/Delta-Vortex/gitea-upgrade-validation)
 
-**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back.
+**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back. Then assess whether the issue workflow of the accepted version is ready for wider use on desktop, small screens and with assistive technology.
 
-**Results**
+**Results: upgrade**
 
 - Rejected 1.25.0. One critical and two high severity regressions were confirmed, including access to private code through wiki addresses over SSH. The Gitea project already knew of all three and fixed them in 1.25.1.
 - Validated 1.25.5 as the alternative within the test scenario: 163 of 163 checks passed.
 - Restored the original data after a working upgrade and after a migration that really failed. The database and files were identical to the original.
 - Measured the complete downtime with 1 GB of synthetic Git data: 2 min 57 s to the release decision and 4 min 19 s to a confirmed rollback, in a 15 minute window.
 
-**Deliverables:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
+**Results: user acceptance and accessibility**
+
+- Recommended against wider use for now: 4 of 10 acceptance criteria are not met, all because of accessibility or missing feedback. The workflow itself, access protection, small screens and 200 % zoom passed, with one filter that is cut off on phones.
+- Documented 11 defects, three of them high severity. One example: labels chosen with the keyboard are silently lost when the menu is left with Tab.
+- Assessed 20 WCAG 2.2 criteria with keyboard, zoom, axe and the Orca screen reader. Most defects were not found by the automated scan.
+- Showed that the newest Gitea version has the same defects, so an upgrade does not solve them.
+- Phones were emulated. Physical devices and NVDA were not tested.
+
+**Deliverables, upgrade:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
+
+**Deliverables, acceptance:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
 
 ### Restful Booker API Tests
 
@@ -103,6 +113,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Area | Used in the projects |
 |---|---|
 | Test automation | Playwright Test, page objects, fixtures, custom reporters |
+| Accessibility | axe-core, Orca screen reader, WCAG 2.2 |
 | Languages | TypeScript, JavaScript, SQL |
 | Environments | Docker Compose, Node.js, PostgreSQL |
 | CI/CD | GitHub Actions, parallel jobs, JUnit and HTML reports |
@@ -118,6 +129,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Upgrade, rollback and recovery testing | Gitea |
 | Concurrency and network failure testing | Restful Booker, Order Cancellation |
 | Performance and capacity testing | Restful Booker |
+| Accessibility, exploratory and acceptance testing | Gitea |
 | Root cause analysis | Booking Duration, Restful Booker |
 | Code review and evaluation of existing tests | Order Cancellation |
 | CI pipelines | Swag Labs, Restful Booker, Booking Duration, Gitea |
