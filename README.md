@@ -17,7 +17,10 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 | Project | Type of testing | Outcome |
 |---|---|---|
-| [Gitea Upgrade Validation](#gitea-upgrade-validation) | Upgrade, rollback, data integrity, acceptance, accessibility, webhook integration, SQL reconciliation, access control | Release rejected, alternative version validated, issue workflow not approved for wider use yet, webhooks only together with a reconciliation, wider adoption stopped because of access control |
+| [Gitea: upgrade](#upgrade-and-rollback) | Upgrade, rollback, data integrity | Release rejected, alternative version validated |
+| [Gitea: acceptance](#acceptance-and-accessibility) | User acceptance, accessibility | Not approved for wider use yet, 12 defects documented |
+| [Gitea: webhooks](#webhook-integration-and-sql-reconciliation) | Integration, SQL reconciliation | Approved only together with a reconciliation |
+| [Gitea: access control](#access-control) | Permissions in browser, API and Git | Wider adoption stopped, 9 defects documented |
 | [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures, performance | 16 defects documented, performance requirements met |
 | [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
 | [Booking Duration DST](#booking-duration-dst) | Root cause analysis, dependency upgrade | Upgrade not approved as the fix |
@@ -27,52 +30,82 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 **Repository:** [gitea-upgrade-validation](https://github.com/Delta-Vortex/gitea-upgrade-validation)
 
-**Objective:** Decide whether an existing Gitea installation can be upgraded from 1.24.7 to 1.25.0, and prove that it can be rolled back. Then assess whether the issue workflow of the accepted version is ready for wider use on desktop, small screens and with assistive technology. Find out why a reporting service and Gitea disagree about issues, and whether the webhook integration is reliable enough. Finally, check whether permissions are enforced at once in the browser, the API and Git before more teams use it.
+**Objective:** Four assignments on one installation: validate an upgrade, then decide whether the accepted version 1.25.5 is ready for wider use.
 
-**Results: upgrade**
+#### Upgrade and rollback
+
+**Question:** Can an existing installation be upgraded from 1.24.7 to 1.25.0, and safely rolled back?
 
 - Rejected 1.25.0. One critical and two high severity regressions were confirmed, including access to private code through wiki addresses over SSH. The Gitea project already knew of all three and fixed them in 1.25.1.
 - Validated 1.25.5 as the alternative within the test scenario: 163 of 163 checks passed.
 - Restored the original data after a working upgrade and after a migration that really failed. The database and files were identical to the original.
 - Measured the complete downtime with 1 GB of synthetic Git data: 2 min 57 s to the release decision and 4 min 19 s to a confirmed rollback, in a 15 minute window.
 
-**Results: user acceptance and accessibility**
+**Deliverables:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
+
+#### Acceptance and accessibility
+
+**Question:** Is the issue workflow of 1.25.5 ready for wider use on desktop, small screens and with assistive technology?
+
+[![Gitea form with the error message Title cannot be empty](https://raw.githubusercontent.com/Delta-Vortex/gitea-upgrade-validation/main/docs/acceptance/evidence/manual/H-15-message-not-announced.png)](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md)
+
+*A documented defect: Windows Narrator does not announce this error message.*
 
 - Recommended against wider use for now: 4 of 10 acceptance criteria are not met, all because of accessibility or missing feedback. The workflow itself, access protection, small screens and 200 % zoom passed, with one filter that is cut off at 320 pixels.
 - Documented 12 defects, three of them high severity. One example: labels chosen with the keyboard are silently lost when the menu is left with Tab.
 - Built 79 acceptance tests that pass in CI in Chrome, Firefox, an emulated Android phone and an emulated iPhone. 14 more tests reproduce the known defects.
+- Phones were emulated. Physical devices and NVDA were not tested.
+
+<details>
+<summary>More results</summary>
+
 - Assessed 20 WCAG 2.2 criteria with keyboard, zoom, axe and two screen readers. Most defects were not found by the automated scan.
 - Carried out a manual session on Windows with keyboard, small screen, 200 % zoom and Windows Narrator. It confirmed five defects, corrected one finding and found a new one: Narrator does not announce error messages.
 - Showed that Gitea 1.27.3 still has most of the defects, so an upgrade to it does not solve them.
-- Phones were emulated. Physical devices and NVDA were not tested.
 
-**Results: webhook integration and SQL reconciliation**
+</details>
+
+**Deliverables:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Manual session](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/MANUAL-SESSION.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
+
+#### Webhook integration and SQL reconciliation
+
+**Question:** Why do a reporting service and Gitea disagree about issues, and is the webhook integration reliable enough?
 
 - Recommended against webhooks alone: events are complete and correct in normal operation, but some can be lost without anyone noticing. Showed that a regular reconciliation through the API closes these gaps for the current state of the issues in the test environment, but cannot restore the complete event history.
-- Reproduced every reported symptom with a controllable receiver: missing events, duplicates after failures, a wrong status after quick updates and lost events after an outage. Which cause occurred in production could not be decided without its logs.
 - Compared issue records, recorded events and received events with read-only SQL queries. A separate test proves that they find every kind of discrepancy.
+- Built 63 integration tests in a CI workflow of their own, 29 of them also run with four webhook workers. 7 more tests reproduce the known defects.
+
+<details>
+<summary>More results</summary>
+
+- Reproduced every reported symptom with a controllable receiver: missing events, duplicates after failures, a wrong status after quick updates and lost events after an outage. Which cause occurred in production could not be decided without its logs.
 - Showed what Gitea really guarantees: one attempt without a retry, no fixed order, and a new delivery ID for every replay. With four workers, up to 23 of 41 rapid events arrived out of order.
 - Documented 5 defects, two of them high severity, and 9 integration risks with safeguards. One example: an edit through the API that changes nothing switches off the issue events.
 - Tested the recovery from outages: by replay, and through the API when the failed events are already deleted. A copy of the issues was correct again afterwards, including deleted issues and due dates that have no event.
-- Built 63 integration tests in a CI workflow of their own, 29 of them also run with four webhook workers. 7 more tests reproduce the known defects.
 
-**Results: access control**
+</details>
+
+**Deliverables:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/RECOMMENDATION.md) · [Delivery investigation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/DELIVERY-INVESTIGATION.md) · [SQL reconciliation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/SQL-RECONCILIATION.md) · [Integration risks](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/INTEGRATION-RISKS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/TEST-PLAN.md) · [Execution report](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/EXECUTION-REPORT.md)
+
+#### Access control
+
+**Question:** Are permissions enforced at once in the browser, the API and Git?
 
 - Recommended against wider adoption with 1.25.5: a removed collaborator can still fetch new private code through an old fork, users with read access can change the wiki, and a token limited to the user profile can push code.
 - Built a permissions matrix from executed tests: 49 operations with six roles in the browser, the REST API, Git over HTTP and Git over SSH.
+- Built 85 regression tests in a CI workflow of their own. 22 more tests reproduce the known defects. Wrong permissions set on purpose were detected.
+
+<details>
+<summary>More results</summary>
+
 - Showed that direct access is correct: every reduced or removed permission applied to the next request, in open sessions, tokens and SSH. No refused operation changed the database or the repositories.
 - Sent all 255 documented API operations on repositories without permission and compared the answers with those for a missing repository.
 - Documented 9 defects, one critical and two high severity, and 5 risks from intended behaviour. Several defects were already published as vulnerabilities. They were found independently and reproduced.
 - Compared three newer versions: the critical and both high severity defects do not occur there. The newest version needs its own validation first.
-- Built 85 regression tests in a CI workflow of their own. 22 more tests reproduce the known defects. Wrong permissions set on purpose were detected.
 
-**Deliverables, upgrade:** [Release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-PLAN.md) · [Test results](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/TEST-RESULTS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/BUG-REPORTS.md) · [Runbook](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RUNBOOK.md)
+</details>
 
-**Deliverables, acceptance:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/RECOMMENDATION.md) · [Accessibility assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/ACCESSIBILITY.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) · [Manual session](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/MANUAL-SESSION.md) · [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md)
-
-**Deliverables, integration:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/RECOMMENDATION.md) · [Delivery investigation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/DELIVERY-INVESTIGATION.md) · [SQL reconciliation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/SQL-RECONCILIATION.md) · [Integration risks](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/INTEGRATION-RISKS.md) · [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/BUG-REPORTS.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/TEST-PLAN.md) · [Execution report](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/integration/EXECUTION-REPORT.md)
-
-**Deliverables, access control:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/RECOMMENDATION.md) · [Permissions matrix](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/PERMISSIONS-MATRIX.md) · [Defect reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/BUG-REPORTS.md) · [Risk assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/RISK-ASSESSMENT.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/TEST-PLAN.md) · [Manual evidence](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/MANUAL-TESTING.md) · [Execution report](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/EXECUTION-REPORT.md)
+**Deliverables:** [Recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/RECOMMENDATION.md) · [Permissions matrix](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/PERMISSIONS-MATRIX.md) · [Defect reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/BUG-REPORTS.md) · [Risk assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/RISK-ASSESSMENT.md) · [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/TEST-PLAN.md) · [Manual evidence](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/MANUAL-TESTING.md) · [Execution report](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/EXECUTION-REPORT.md)
 
 ### Restful Booker API Tests
 
@@ -94,6 +127,10 @@ These are portfolio projects, not commercial work. They test public demo applica
 ### Swag Labs QA Automation
 
 **Repository:** [swag-labs-qa-automation](https://github.com/Delta-Vortex/swag-labs-qa-automation)
+
+[![Swag Labs product page where every product has the same picture](https://raw.githubusercontent.com/Delta-Vortex/swag-labs-qa-automation/main/docs/evidence/BUG-008-same-image-for-all-products.png)](https://github.com/Delta-Vortex/swag-labs-qa-automation/blob/main/docs/BUG-REPORTS.md)
+
+*A documented defect: every product shows the same picture for `problem_user`.*
 
 **Objective:** Build a maintainable regression suite for login, inventory, cart and checkout on the Swag Labs demo shop.
 
