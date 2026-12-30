@@ -1,5 +1,8 @@
 # QA Portfolio
 
+![Manual testing](https://img.shields.io/badge/Manual_testing-0B7285?style=flat-square)
+![Exploratory testing](https://img.shields.io/badge/Exploratory_testing-0B7285?style=flat-square)
+![WCAG 2.2](https://img.shields.io/badge/WCAG_2.2-0B7285?style=flat-square)
 ![Playwright](https://img.shields.io/badge/Playwright-2EAD33?style=flat-square)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=flat-square)
 ![Node.js](https://img.shields.io/badge/Node.js-5FA04E?style=flat-square)
@@ -7,11 +10,24 @@
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square)
 ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=flat-square)
 
-Quality assurance projects covering UI and API automation, accessibility and acceptance testing, access control, webhook integration and SQL reconciliation, performance testing, upgrade and rollback validation, defect investigation and code review. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
+Quality assurance projects covering manual and exploratory testing, test case design, acceptance testing, defect reporting and release recommendations, supported by automated UI and API regression tests. The projects also include accessibility, access control, integration, performance and upgrade testing. Each project ends with documented results, bug reports and, where a release was in question, a release recommendation.
 
 These are portfolio projects, not commercial work. They test public demo applications, open source software and a supplied code sample.
 
-**Contents:** [Projects](#projects) · [Tools](#tools-and-technologies) · [Competencies](#competencies) · [Methodology](#testing-and-reporting-methodology)
+**Contents:** [Evidence](#evidence-at-a-glance) · [Projects](#projects) · [Tools](#tools-and-technologies) · [Competencies](#competencies) · [Methodology](#testing-and-reporting-methodology)
+
+## Evidence at a glance
+
+| Competency | Example to open first |
+|---|---|
+| Manual functional testing | [Manual session](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/MANUAL-SESSION.md) in Gitea: 15 steps with observations and screenshots, including attempts without a clear result and a corrected finding |
+| Exploratory testing | [Session notes](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/SESSION-NOTES.md) from Gitea: charters and findings, with input sent step by step by scripts |
+| Test case design and execution | [Test plan](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TEST-PLAN.md) from Gitea: structured test cases with method and result |
+| Acceptance criteria validation | [Traceability matrix](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/TRACEABILITY.md) from Gitea: 10 criteria linked to tests, defects and status |
+| Defect reporting and severity assessment | [Bug reports](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md) from Gitea: 12 defects |
+| Risk assessment and release recommendations | [Risk assessment](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/security/RISK-ASSESSMENT.md) and [release recommendation](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/RELEASE-RECOMMENDATION.md) from Gitea |
+| API testing | [Test plan](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/TEST-PLAN.md) and [bug reports](https://github.com/Delta-Vortex/restful-booker-api-tests/blob/main/docs/BUG-REPORTS.md) from Restful Booker |
+| Automated regression testing | [Framework and CI guide](https://github.com/Delta-Vortex/swag-labs-qa-automation/blob/main/docs/FRAMEWORK-AND-CI.md) from Swag Labs |
 
 ## Projects
 
@@ -19,7 +35,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 |---|---|---|
 | [Gitea: upgrade](#upgrade-and-rollback) | Upgrade, rollback, data integrity | Release rejected, alternative version validated |
 | [Gitea: acceptance](#acceptance-and-accessibility) | User acceptance, accessibility | Not approved for wider use yet, 12 defects documented |
-| [Gitea: webhooks](#webhook-integration-and-sql-reconciliation) | Integration, SQL reconciliation | Approved only together with a reconciliation |
+| [Gitea: webhooks](#webhook-integration-and-sql-reconciliation) | Integration, SQL reconciliation | Webhooks alone not approved. Conditional approval with a regular reconciliation, for the current state of the issues only |
 | [Gitea: access control](#access-control) | Permissions in browser, API and Git | Wider adoption stopped, 9 defects documented |
 | [Restful Booker API Tests](#restful-booker-api-tests) | API, concurrency, network failures, performance | 16 defects documented, performance requirements met |
 | [Swag Labs QA Automation](#swag-labs-qa-automation) | UI regression in three browsers | 8 defects documented, CI time reduced |
@@ -49,7 +65,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 [![Gitea form with the error message Title cannot be empty](https://raw.githubusercontent.com/Delta-Vortex/gitea-upgrade-validation/main/docs/acceptance/evidence/manual/H-15-message-not-announced.png)](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/BUG-REPORTS.md)
 
-*A documented defect: Windows Narrator does not announce this error message.*
+*A documented defect: Windows Narrator does not announce this error message. A screenshot cannot show that, so see the [transcript of what Narrator said](https://github.com/Delta-Vortex/gitea-upgrade-validation/blob/main/docs/acceptance/evidence/manual/narrator-speech.txt).*
 
 - Recommended against wider use for now: 4 of 10 acceptance criteria are not met, all because of accessibility or missing feedback. The workflow itself, access protection, small screens and 200 % zoom passed, with one filter that is cut off at 320 pixels.
 - Documented 12 defects, three of them high severity. One example: labels chosen with the keyboard are silently lost when the menu is left with Tab.
@@ -186,6 +202,8 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 | Competency | Shown in |
 |---|---|
+| Manual functional and exploratory testing | Gitea |
+| Acceptance and accessibility testing | Gitea |
 | UI automation in several browsers | Swag Labs |
 | API testing | Restful Booker, Gitea |
 | Database and data integrity checks, SQL reconciliation | Gitea |
@@ -194,7 +212,6 @@ These are portfolio projects, not commercial work. They test public demo applica
 | Upgrade, rollback and recovery testing | Gitea |
 | Concurrency and network failure testing | Restful Booker, Order Cancellation |
 | Performance and capacity testing | Restful Booker |
-| Accessibility, exploratory and acceptance testing | Gitea |
 | Root cause analysis | Booking Duration, Restful Booker |
 | Code review and evaluation of existing tests | Order Cancellation |
 | CI pipelines | Swag Labs, Restful Booker, Booking Duration, Gitea |
@@ -205,7 +222,7 @@ These are portfolio projects, not commercial work. They test public demo applica
 
 1. **Requirements first.** Tests are linked to requirements or acceptance criteria. Unclear points are written down as questions or assumptions.
 2. **Every failure is classified** as an application defect, a test defect or an environment problem.
-3. **Known defects stay visible.** Their tests keep the normal assertions and run apart from the regression suite, so a red regression run means a new problem.
+3. **Known defects stay visible.** Their tests keep the normal assertions and run apart from the regression suite, so an unexpected red regression run always needs investigation. The cause can be a new application defect, a test defect or an environment problem.
 4. **The tests are tested.** Broken versions, changed data or unit tests of the support code check that the suites notice real errors.
 5. **Limitations are reported.** Each project states what was not tested and what the results do not prove.
 
